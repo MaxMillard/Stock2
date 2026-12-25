@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Boxing Day market</title>
+<meta name="claude:search" content="An all-day family stock market party game for five players. A TV or laptop shows live share prices and breaking news while each phone buys and sells shares in four fictional companies and receives secret tips. Deep teal trading screen with four live coloured price lines and short trading frenzies. Similar to a Jackbox-style party game or a pretend trading simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d3b41;--deep:#082b30;--panel:#14494f;--line:#3b6c71;--ink:#f3f8f5;--soft:#bcd6d5;--key:#f7f1dc;--keyink:#0a2f34}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1.05}h2{font-weight:800;font-size:23px;line-height:1.15}h3{font-weight:800;font-size:19px;line-height:1.2}
+button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:8px}
+button{border:2px solid var(--key);background:none;padding:8px 16px;font-weight:600;cursor:pointer}
+button.go{background:var(--key);color:var(--keyink)}button:disabled{opacity:.4;cursor:default}
+input,select{border:2px solid var(--line);background:var(--deep);padding:8px 12px;width:100%}
+label{display:grid;gap:5px;font-weight:600}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.soft{color:var(--soft)}[hidden]{display:none!important}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home,#setup,#pick{max-width:560px;margin:auto;padding:32px 20px 48px;display:grid;gap:22px}
+#code{font-size:30px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.err{color:#ffd0c2;font-weight:600;min-height:1.4em}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#seats button{font-size:26px;font-weight:800;min-height:68px;padding:0}
+hr{border:0;border-top:2px solid var(--line);width:100%;margin:0}
+</style>
+<main id="home">
+  <svg viewBox="0 0 520 130" aria-hidden="true"><path d="M0 100L60 82L110 96L170 50L230 72L290 40L350 88L410 58L460 66L520 14" fill="none" stroke="#f7f1dc" stroke-width="9" stroke-linejoin="round"/><path d="M0 60L80 74L150 100L220 92L300 108L380 78L450 104L520 90" fill="none" stroke="#6aa5f5" stroke-width="9" stroke-linejoin="round"/></svg>
+  <h1>Boxing Day market</h1>
+  <p>Four companies, £1,000 each, a day of secrets and prices that never sit still. The richest at the closing bell wins.</p>
+  <form id="join" style="display:grid;gap:12px"><label for="code">Game code from the TV<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="go">Join on this phone</button><p class="err" id="codeErr" role="alert"></p></form>
+  <hr>
+  <button id="toSetup">Set up the TV or laptop</button>
+  <button id="resume" hidden>Go back to the TV screen</button>
+</main>
+
+<main id="setup" hidden>
+  <h1>Set up the TV</h1>
+  <label for="mode">Game<select id="mode"><option value="0">Practice: 10 minutes, starts now</option><option value="1">Real game: 1 hour</option><option value="2">Real game: 2 hours</option><option value="3">Real game: 4 hours</option><option value="4">Real game: 6 hours</option><option value="5">Real game: 8 hours</option><option value="6">Real game: 10 hours</option><option value="7" selected>Real game: 24 hours, never shuts</option></select></label>
+  <label for="begin" id="beginl">Starts<select id="begin"><option value="now">Now</option><option value="set">At a set time</option></select></label>
+  <div class="two" id="when"><label for="day">Day<input id="day" type="date" value="2026-12-26"></label><label for="time">Market opens<input id="time" type="time" value="10:00"></label></div>
+  <p class="soft" id="ends"></p>
+  <div id="names" style="display:grid;gap:10px"></div>
+  <label for="link">Game link for the QR code<input id="link" type="url"></label>
+  <button class="go" id="open">Open the trading floor</button><button id="back1">Back</button>
+</main>
+
+<main id="pick" hidden>
+  <h1>Which player are you?</h1>
+  <p>Your number is on the TV. Everyone needs a different one, because it decides which secrets you get.</p>
+  <div id="seats"></div><button id="back2">Back</button>
+</main>
+
+<style>
+#phone{max-width:620px;margin:auto;padding-bottom:40px}
+#phone header{position:sticky;top:0;z-index:2;background:var(--deep);padding:14px 18px 0}
+#total{font-size:38px;font-weight:800;line-height:1.05}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+nav button{border:0;border-bottom:4px solid transparent;border-radius:0;padding:8px 2px;font-size:16px;color:var(--soft)}nav [aria-selected=true]{border-color:var(--key);color:var(--ink)}
+.tab{padding:18px;display:grid;gap:16px}
+.co{background:var(--panel);border-radius:12px;overflow:hidden}
+.co>button{border:0;width:100%;display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:12px}
+.co svg.ic{width:46px;height:46px}.px{font-size:22px;font-weight:800;text-align:right;line-height:1.15}.px small{display:block;font-size:15px;font-weight:600}
+.more{padding:0 14px 16px;display:grid;gap:12px}.spark{width:100%;height:110px;display:block}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.btns button{padding:8px 2px}
+.card{background:var(--panel);border-radius:12px;padding:16px;display:grid;gap:10px}
+.card.sec{background:var(--key);color:var(--keyink)}.card.sec button{border-color:var(--keyink)}.card.sec .soft{color:#3b5b5e}
+.card.sec p.txt{font-size:20px;line-height:1.35;font-weight:600}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}dt{font-weight:600}dd{margin:0;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--key);color:var(--keyink);font-weight:600;padding:12px 18px;border-radius:10px;width:max-content;max-width:90vw;z-index:9}
+.up{color:#8fe3b4}.dn{color:#ffb8a3}
+#rush{background:var(--key);color:var(--keyink);font-weight:800;padding:10px 18px;margin:10px -18px 0;border:0;border-radius:0;width:calc(100% + 36px);text-align:left}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff9d7a;margin-left:5px}
+</style>
+<main id="phone" hidden>
+  <header><div class="row between"><div><div id="total">£1,000.00</div><div class="soft" id="cash"></div></div><div style="text-align:right"><b id="pclock"></b><div class="soft" id="who"></div></div></div>
+  <button id="rush" hidden></button>
+  <nav role="tablist"><button role="tab" data-t="mk" aria-selected="true">Market</button><button role="tab" data-t="se">Secrets<span class="dot" id="sdot" hidden></span></button><button role="tab" data-t="br">Brochure</button><button role="tab" data-t="ne">News</button></nav></header>
+  <section class="tab" id="mk"></section><section class="tab" id="se" hidden></section><section class="tab" id="br" hidden></section><section class="tab" id="ne" hidden></section>
+  <div style="padding:0 18px"><button id="leave">Leave this game</button></div>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<style>
+#tv{height:100%;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(10px,1.4vw,22px);padding:clamp(14px,2vw,34px)}
+#tv header{display:flex;justify-content:space-between;align-items:center;gap:20px}#tv h1{font-size:clamp(26px,3.2vw,56px)}
+#next{font-size:clamp(16px,1.6vw,28px);color:var(--soft)}#clock{font-size:clamp(26px,3.2vw,56px);font-weight:800;line-height:1}
+#mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,23vw,430px);gap:clamp(14px,2vw,34px)}
+#chart{width:100%;height:100%;display:block}#side{background:var(--deep);border-radius:14px;padding:clamp(12px,1.3vw,24px);display:flex;flex-direction:column;gap:10px;overflow:auto;font-size:clamp(16px,1.45vw,27px)}
+#side ol{list-style:none;margin:0;padding:0;display:grid;gap:.45em}#side li{display:grid;grid-template-columns:1.6em 1fr auto;gap:.4em;font-weight:600}#side li span:first-child{color:var(--soft)}
+#joinbox{margin-top:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}#qr{width:clamp(84px,9vw,170px);background:#fff;border-radius:8px;padding:6px}#qr svg{display:block;width:100%;height:auto}#bigcode{font-size:clamp(24px,2.4vw,46px);font-weight:800;letter-spacing:.08em;line-height:1.1}
+#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,20px)}#tiles div.t{background:var(--panel);border-radius:14px;padding:clamp(10px,1vw,20px);display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;font-size:clamp(15px,1.3vw,24px);line-height:1.2}#tiles svg{width:clamp(38px,4vw,76px);grid-row:span 2}#tiles b{font-size:clamp(20px,2.2vw,42px);font-weight:800}
+#strip{font-size:clamp(17px,1.7vw,32px);font-weight:600;min-height:1.4em}
+#hot{background:var(--key);color:var(--keyink);font-size:clamp(20px,2.4vw,46px);font-weight:800;padding:.35em .7em;border-radius:12px;line-height:1.15}
+#wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;background:var(--bg)}#wait b{font-size:clamp(54px,11vw,210px);line-height:1;font-weight:800}#wait span{font-size:clamp(18px,2vw,38px)}
+#plot{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}#plot button{font-size:16px}
+#flash{position:fixed;inset:0;z-index:5;background:var(--key);color:var(--keyink);display:grid;place-content:center;gap:2vw;padding:8vw;text-align:left}
+#flash .k{font-size:clamp(20px,2.4vw,46px);font-weight:600}#flash .h{font-size:clamp(38px,6.4vw,122px);font-weight:800;line-height:1.02;max-width:16em;text-wrap:balance}#flash .b{font-size:clamp(20px,2.4vw,46px);max-width:30em}
+#dlg{color:var(--ink);background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:24px;width:min(440px,92vw)}#dlg::backdrop{background:#0009}#dlg form{display:grid;gap:12px}
+@media(max-width:760px){#tv{height:auto;grid-template-rows:none}#mid{grid-template-columns:minmax(0,1fr)}#chart{height:300px}#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="tv" hidden>
+  <header><div><h1>Boxing Day market</h1><div id="next"></div></div><div style="text-align:right"><div id="clock"></div><div class="row" style="margin-top:8px;justify-content:flex-end"><button id="full">Full screen</button><button id="quit">End</button></div></div></header>
+  <div id="mid"><div id="plot"><div class="row between"><div id="hot" hidden></div><h2 id="ctitle"></h2><button id="view">Show whole day</button></div><svg id="chart" role="img" aria-label="Share price change for the four companies"></svg><div id="wait" hidden><span>Prices are frozen until the market opens</span><b id="count"></b><span id="opens"></span><button id="prac">Play the 10-minute practice now</button></div></div>
+  <aside id="side"><h2 id="sideh">Players</h2><ol id="board"></ol><button id="enter">Enter totals</button><div id="joinbox"><div id="qr" hidden></div><div><div class="soft">Game code</div><div id="bigcode"></div></div></div></aside></div>
+  <div id="tiles"></div><div id="strip"></div>
+</main>
+<div id="flash" role="alert" hidden><div class="k"></div><div class="h"></div><div class="b"></div></div>
+<dialog id="dlg"><form method="dialog"><h2>Enter totals</h2><p class="soft">Everyone reads out the number at the top of their phone.</p><div id="tots" style="display:grid;gap:10px"></div><button class="go" value="ok">Update leaderboard</button></form></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LINK='https://claude.ai/artifact/FpQRRZMKLXxpntz4JRKKRy';
+// The day's news and secrets, encoded so that opening the source doesn't spoil the game.
+const STORY=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJyZWFsIjpbeyJuZXdzIjpbeyJrIjoiVCIsIm0iOjEuMjIsImgiOiJUaWRld2VsbCBjbGVhcmVkIHRvIGNvbm5lY3QgU2tlcnJ5IEJhbmsgd2luZCBmYXJtIHRvIHRoZSBncmlkIiwiYiI6IlRoZSBzaXRlIGNhbiBub3cgc3RhcnQgc2VsbGluZyBwb3dlciBtb250aHMgZWFybGllciB0aGFuIHBsYW5uZWQuIn0seyJrIjoiQiIsIm0iOjAuODIsImgiOiJGaXJlIHN0b3BzIHByb2R1Y3Rpb24gYXQgQnJhY2t3ZWxsJ3Mgb25seSBiYWtlcnkiLCJiIjoiTm9ib2R5IHdhcyBodXJ0LCBidXQgYnJlYWQgZGVsaXZlcmllcyBhcmUgaGFsdGVkLiJ9XSwicyI6WyJUaWRld2VsbCdzIFNrZXJyeSBCYW5rIGdyaWQgY29ubmVjdGlvbiBoYXMgYmVlbiBhcHByb3ZlZC4gVGhlIHB1YmxpYyBkb2Vzbid0IGtub3cgeWV0LiIsIlRpZGV3ZWxsIGhhcyBxdWlldGx5IGhpcmVkIGEgYnJhc3MgYmFuZCBhbmQgYSBwaG90b2dyYXBoZXIgZm9yIHRvZGF5LiBUaGV5IGRvbid0IGRvIHRoYXQgZm9yIGJhZCBuZXdzLiIsIlRoZXJlIGhhcyBiZWVuIGEgZmlyZSBhdCBCcmFja3dlbGwncyBvbmx5IGJha2VyeS4gUHJvZHVjdGlvbiBoYXMgc3RvcHBlZC4iLCJTdXBlcm1hcmtldHMgaGF2ZSBiZWVuIHdhcm5lZCB0byBleHBlY3QgZW1wdHkgc2hlbHZlcyB3aGVyZSBCcmFja3dlbGwgYnJlYWQgc2hvdWxkIGJlLiIsIkxvb2tpbmcgZnVydGhlciBhaGVhZDogS2VzdHJpbidzIG1pZ3JhaW5lIGRydWcgd29ya2VkIGluIGl0cyB0cmlhbC4gSXQgd29uJ3QgYmUgaW4gdGhlIG5leHQgbmV3cywgYnV0IGluIHRoZSByb3VuZCBhZnRlci4iXSwiYSI6WzEsMiw0LDAsM119LHsibmV3cyI6W3siayI6IksiLCJtIjoxLjQ1LCJoIjoiS2VzdHJpbiBtaWdyYWluZSBkcnVnIHN1Y2NlZWRzIGluIG1ham9yIHRyaWFsIiwiYiI6IlR3byBpbiB0aHJlZSBwYXRpZW50cyBoYWQgZmV3ZXIgYXR0YWNrcy4gQXBwcm92YWwgaXMgdGhlIG5leHQgaHVyZGxlLiJ9LHsiayI6IkgiLCJtIjowLjgsImgiOiJDb3VuY2lsIHJlamVjdHMgSGFycm93dmFsZSdzIDkwMC1ob21lIEVhc3RtZXJlIHBsYW4iLCJiIjoiSXQgd2FzIHRoZSBjb21wYW55J3MgbGFyZ2VzdCBzaXRlLCBhbmQgYW4gYXBwZWFsIGNvdWxkIHRha2UgYSB5ZWFyLiJ9XSwicyI6WyJLZXN0cmluJ3MgdHJpYWwgcmVzdWx0cyBhcmUgZXhjZWxsZW50LiBUaGUgYW5ub3VuY2VtZW50IGlzIHdyaXR0ZW4gYW5kIHJlYWR5IHRvIGdvLiIsIkV2ZXJ5IHNjaWVudGlzdCBhdCBLZXN0cmluIGhhcyBqdXN0IGJlZW4gdG9sZCB0byBrZWVwIHRoZSB3ZWVrZW5kIGZyZWUgZm9yIGEgcGFydHkuIiwiQ291bmNpbGxvcnMgaGF2ZSB2b3RlZCBhZ2FpbnN0IEhhcnJvd3ZhbGUncyBFYXN0bWVyZSBzaXRlLiBUaGUgZGVjaXNpb24gaXMgYWJvdXQgdG8gYmUgcHVibGlzaGVkLiIsIkhhcnJvd3ZhbGUgaGFzIGNhbmNlbGxlZCBhbiBvcmRlciBmb3IgOTAwIGZyb250IGRvb3JzLiIsIkxvb2tpbmcgZnVydGhlciBhaGVhZDogZW5naW5lZXJzIGhhdmUgZm91bmQgY3JhY2tzIGluIFRpZGV3ZWxsJ3MgdHVyYmluZSBibGFkZXMuIEl0IHdvbid0IGJlIGluIHRoZSBuZXh0IG5ld3MsIGJ1dCBpbiB0aGUgcm91bmQgYWZ0ZXIuIl0sImEiOlszLDEsMCwyLDRdfSx7Im5ld3MiOlt7ImsiOiJUIiwibSI6MC43LCJoIjoiVGlkZXdlbGwgc2h1dHMgNDAgdHVyYmluZXMgb3ZlciBjcmFja2VkIGJsYWRlcyIsImIiOiJSZXBhaXJzIHdpbGwgdGFrZSBtb250aHMsIGFuZCB0aGUgY29tcGFueSBzdGlsbCBoYXMgbGFyZ2UgbG9hbnMgdG8gcGF5LiJ9LHsiayI6IkIiLCJtIjoxLjI1LCJoIjoiQnJhY2t3ZWxsIHdpbnMgY29udHJhY3Qgd2l0aCBzZWNvbmQgc3VwZXJtYXJrZXQgY2hhaW4iLCJiIjoiVGhlIGJha2VyeSBoYXMgcmVvcGVuZWQsIGFuZCB0aGUgZmlybSBubyBsb25nZXIgcmVsaWVzIG9uIG9uZSBjdXN0b21lci4ifV0sInMiOlsiVGlkZXdlbGwgaXMgYWJvdXQgdG8gc3dpdGNoIG9mZiA0MCB0dXJiaW5lcyBiZWNhdXNlIHRoZSBibGFkZXMgYXJlIGNyYWNraW5nLiIsIlRpZGV3ZWxsIGhhcyBib29rZWQgZXZlcnkgcmVwYWlyIHNoaXAgb24gdGhlIGVhc3QgY29hc3QuIiwiQnJhY2t3ZWxsIGhhcyBzaWduZWQgYSBzZWNvbmQgYmlnIHN1cGVybWFya2V0LiBUaGUgZGVhbCBpcyBkb25lLiIsIkJyYWNrd2VsbCBpcyBoaXJpbmcgMzAwIHBlb3BsZSBhbmQgYXNraW5nIHRoZW0gdG8gc3RhcnQgaW1tZWRpYXRlbHkuIiwiTG9va2luZyBmdXJ0aGVyIGFoZWFkOiBpbnRlcmVzdCByYXRlcyBhcmUgZ29pbmcgdG8gYmUgY3V0LCB3aGljaCBtYWtlcyBtb3J0Z2FnZXMgY2hlYXBlci4gSXQgd29uJ3QgYmUgaW4gdGhlIG5leHQgbmV3cywgYnV0IGluIHRoZSByb3VuZCBhZnRlci4iXSwiYSI6WzAsMyw0LDEsMl19LHsibmV3cyI6W3siayI6IksiLCJtIjowLjYsImgiOiJSZWd1bGF0b3IgZGVsYXlzIEtlc3RyaW4gZHJ1ZyBhbmQgYXNrcyBmb3IgYSBzZWNvbmQgdHJpYWwiLCJiIjoiVGhlIGNvbXBhbnkgaGFzIG9ubHkgbmluZSBtb250aHMgb2YgY2FzaCBsZWZ0LiJ9LHsiayI6IkgiLCJtIjoxLjM1LCJoIjoiU3VycHJpc2UgaW50ZXJlc3QgcmF0ZSBjdXQgc2VuZHMgaG9tZWJ1eWVycyBydXNoaW5nIGJhY2siLCJiIjoiSGFycm93dmFsZSdzIHNhbGVzIG9mZmljZXMgcmVwb3J0IHF1ZXVlcyBhdCB0aGUgZG9vci4ifV0sInMiOlsiVGhlIHJlZ3VsYXRvciB3b24ndCBhcHByb3ZlIEtlc3RyaW4ncyBkcnVnIHlldC4gSXQgd2FudHMgYW5vdGhlciB0cmlhbC4iLCJLZXN0cmluJ3MgZmluYW5jZSBjaGllZiBoYXMgYmVlbiBhc2tpbmcgYmFua3MgZm9yIGFuIGVtZXJnZW5jeSBsb2FuLiIsIkludGVyZXN0IHJhdGVzIGFyZSBhYm91dCB0byBiZSBjdXQuIEhvdXNlIHNhbGVzIHdpbGwganVtcC4iLCJIYXJyb3d2YWxlIGhhcyB0b2xkIGl0cyBzYWxlcyBvZmZpY2VzIHRvIGRvdWJsZSB0aGVpciBzdGFmZiBmb3IgdGhlIHBob25lcy4iLCJMb29raW5nIGZ1cnRoZXIgYWhlYWQ6IHBpZWNlcyBvZiBtZXRhbCBoYXZlIGJlZW4gZm91bmQgaW4gQnJhY2t3ZWxsJ3MgYmVzdC1zZWxsaW5nIGxhc2FnbmUuIEl0IHdvbid0IGJlIGluIHRoZSBuZXh0IG5ld3MsIGJ1dCBpbiB0aGUgcm91bmQgYWZ0ZXIuIl0sImEiOlszLDAsMSwyLDRdfSx7Im5ld3MiOlt7ImsiOiJCIiwibSI6MC43MiwiaCI6IkJyYWNrd2VsbCByZWNhbGxzIHR3byBtaWxsaW9uIGxhc2FnbmVzIiwiYiI6Ik1ldGFsIGZyYWdtZW50cyB3ZXJlIGZvdW5kIG9uIHRoZSBwcm9kdWN0aW9uIGxpbmUuIEJvdGggc3VwZXJtYXJrZXRzIGhhdmUgcGF1c2VkIG9yZGVycy4ifSx7ImsiOiJUIiwibSI6MS4zLCJoIjoiVGlkZXdlbGwgcmVjZWl2ZXMgdGFrZW92ZXIgb2ZmZXIgZnJvbSBvdmVyc2VhcyBlbmVyZ3kgZ3JvdXAiLCJiIjoiVGhlIG9mZmVyIGlzIHdlbGwgYWJvdmUgdGhlIGN1cnJlbnQgc2hhcmUgcHJpY2UuIn1dLCJzIjpbIkJyYWNrd2VsbCBpcyBhYm91dCB0byByZWNhbGwgdHdvIG1pbGxpb24gbGFzYWduZXMuIFRoZXJlJ3MgbWV0YWwgaW4gdGhlbS4iLCJCcmFja3dlbGwncyBjdXN0b21lciBoZWxwbGluZSBoYXMgYmVlbiBtb3ZlZCB0byBhIG11Y2ggYmlnZ2VyIGJ1aWxkaW5nLiIsIkEgZm9yZWlnbiBlbmVyZ3kgY29tcGFueSBoYXMgb2ZmZXJlZCB0byBidXkgVGlkZXdlbGwgZm9yIGZhciBtb3JlIHRoYW4gaXRzIGN1cnJlbnQgcHJpY2UuIiwiVGlkZXdlbGwncyBkaXJlY3RvcnMgaGF2ZSBhbGwgYmVlbiB0b2xkIG5vdCB0byBidXkgb3Igc2VsbCBzaGFyZXMgdG9kYXksIGFuZCB0aGV5J3JlIHNtaWxpbmcuIiwiTG9va2luZyBmdXJ0aGVyIGFoZWFkOiBhIGdpYW50IGRydWcgY29tcGFueSB3YW50cyB0byBidXkgS2VzdHJpbi4gSXQgd29uJ3QgYmUgaW4gdGhlIG5leHQgbmV3cywgYnV0IGl0IHdpbGwgYmUgaW4gdGhlIGZpbmFsIG9uZS4iXSwiYSI6WzAsNCwzLDEsMl19LHsibmV3cyI6W3siayI6IksiLCJtIjoxLjYsImgiOiJLZXN0cmluIGJvdWdodCBieSBnbG9iYWwgZHJ1ZyBtYWtlciBpbiByZWNvcmQgZGVhbCIsImIiOiJUaGUgYnV5ZXIgd2lsbCBwYXkgZm9yIHRoZSBzZWNvbmQgdHJpYWwgaXRzZWxmLiJ9LHsiayI6IkgiLCJtIjowLjc1LCJoIjoiQ3JhY2tzIGZvdW5kIGluIGh1bmRyZWRzIG9mIG5ldyBIYXJyb3d2YWxlIGhvbWVzIiwiYiI6IlRoZSBjb21wYW55IG11c3QgcGF5IGZvciByZXBhaXJzIGFuZCBoYXMgY2FuY2VsbGVkIGl0cyBkaXZpZGVuZC4ifV0sInMiOlsiS2VzdHJpbiBpcyBiZWluZyBib3VnaHQgYnkgYSBkcnVnIGdpYW50IGF0IGEgaHVnZSBwcmljZS4gVGhlIHBhcGVycyBhcmUgc2lnbmVkLiIsIlRocmVlIHByaXZhdGUgamV0cyBoYXZlIGxhbmRlZCBuZWFyIEtlc3RyaW4ncyBvZmZpY2UsIGFuZCBsYXd5ZXJzIGdvdCBvdXQgb2YgYWxsIG9mIHRoZW0uIiwiSHVuZHJlZHMgb2YgbmV3IEhhcnJvd3ZhbGUgaG9tZXMgaGF2ZSBjcmFja3MgaW4gdGhlIHdhbGxzLiBUaGUgcmVwb3J0IGNvbWVzIG91dCBiZWZvcmUgY2xvc2luZy4iLCJIYXJyb3d2YWxlJ3MgbWFuYWdlcnMgaGF2ZSBzb2xkIHRoZWlyIG93biBzaGFyZXMgdGhpcyB3ZWVrLiIsIk9mIHRoZSB0d28gZmluYWwgaGVhZGxpbmVzLCB0aGUgZ29vZCBvbmUgaXMgbXVjaCBiaWdnZXIgdGhhbiB0aGUgYmFkIG9uZSwgYW5kIGl0IGlzbid0IGFib3V0IGhvdXNlcy4iXSwiYSI6WzQsMywyLDEsMF19XSwicHJhY3RpY2UiOlt7Im5ld3MiOlt7ImsiOiJIIiwibSI6MS4yLCJoIjoiSGFycm93dmFsZSBzZWxscyBvdXQgaXRzIG5ldyBzZWFzaWRlIGhvbWVzIGluIGEgZGF5IiwiYiI6IkJ1eWVycyBjYW1wZWQgb3Zlcm5pZ2h0LiJ9LHsiayI6IksiLCJtIjowLjc1LCJoIjoiS2VzdHJpbidzIGhlYWQgc2NpZW50aXN0IHJlc2lnbnMiLCJiIjoiU2hlIGdhdmUgbm8gcmVhc29uLiJ9XSwicyI6WyJIYXJyb3d2YWxlIGhhcyBzb2xkIGV2ZXJ5IGhvbWUgYXQgaXRzIHNlYXNpZGUgc2l0ZS4iLCJQZW9wbGUgYXJlIGNhbXBpbmcgb3V0c2lkZSBhIEhhcnJvd3ZhbGUgc2FsZXMgb2ZmaWNlLiIsIktlc3RyaW4ncyBoZWFkIHNjaWVudGlzdCBoYXMgaGFuZGVkIGluIGhlciBub3RpY2UuIiwiVGhlcmUncyBhIGZhcmV3ZWxsIGNha2UgaW4gS2VzdHJpbidzIGtpdGNoZW4uIiwiTG9va2luZyBmdXJ0aGVyIGFoZWFkOiBCcmFja3dlbGwncyBuZXcgc291cCBpcyBhIGhpdC4gSXQgd29uJ3QgYmUgaW4gdGhlIG5leHQgbmV3cywgYnV0IGluIHRoZSByb3VuZCBhZnRlci4iXSwiYSI6WzMsNCwwLDIsMV19LHsibmV3cyI6W3siayI6IkIiLCJtIjoxLjI1LCJoIjoiQnJhY2t3ZWxsJ3MgbmV3IHNvdXAgc2VsbHMgb3V0IG5hdGlvbndpZGUiLCJiIjoiVGhlIGZhY3RvcnkgaXMgYWRkaW5nIGEgbmlnaHQgc2hpZnQuIn0seyJrIjoiVCIsIm0iOjAuOCwiaCI6IkNhbG1lc3QgbW9udGggb24gcmVjb3JkIGhpdHMgVGlkZXdlbGwiLCJiIjoiTm8gd2luZCBtZWFucyBubyBwb3dlciB0byBzZWxsLiJ9XSwicyI6WyJCcmFja3dlbGwncyBuZXcgc291cCBoYXMgc29sZCBvdXQgZXZlcnl3aGVyZS4iLCJCcmFja3dlbGwgaXMgb3JkZXJpbmcgdHdpY2UgYXMgbWFueSB0aW5zLiIsIlRpZGV3ZWxsIGhhcyBoYWQgYWxtb3N0IG5vIHdpbmQgYWxsIG1vbnRoLCBhbmQgc2FsZXMgYXJlIHBvb3IuIiwiVGlkZXdlbGwncyBlbmdpbmVlcnMgYXJlIHBsYXlpbmcgY2FyZHMuIiwiTG9va2luZyBmdXJ0aGVyIGFoZWFkOiBLZXN0cmluIGlzIGFib3V0IHRvIHdpbiBhIGJpZyBob3NwaXRhbCBjb250cmFjdC4gSXQgd29uJ3QgYmUgaW4gdGhlIG5leHQgbmV3cywgYnV0IGluIHRoZSBmaW5hbCBvbmUuIl0sImEiOlszLDQsMSwwLDJdfSx7Im5ld3MiOlt7ImsiOiJLIiwibSI6MS41LCJoIjoiS2VzdHJpbiB3aW5zIG5hdGlvbmFsIGhvc3BpdGFsIGNvbnRyYWN0IiwiYiI6Ikl0IGlzIHRoZSBjb21wYW55J3MgZmlyc3QgYmlnIGN1c3RvbWVyLiJ9LHsiayI6IkIiLCJtIjowLjgsImgiOiJXaGVhdCBwcmljZSBkb3VibGVzIGFmdGVyIHBvb3IgaGFydmVzdCIsImIiOiJCcmFja3dlbGwncyBjb3N0cyBhcmUgc2V0IHRvIGp1bXAuIn1dLCJzIjpbIktlc3RyaW4gaGFzIHdvbiBhIG5hdGlvbmFsIGhvc3BpdGFsIGNvbnRyYWN0LiIsIktlc3RyaW4gaGFzIGp1c3Qgb3JkZXJlZCAyMDAgbmV3IGhvc3BpdGFsIHVuaWZvcm1zLiIsIlRoZSBwcmljZSBvZiB3aGVhdCBoYXMgZG91YmxlZC4gQnJhY2t3ZWxsIHVzZXMgYSBsb3Qgb2YgaXQuIiwiQnJhY2t3ZWxsJ3MgYmFrZXJzIGhhdmUgYmVlbiB0b2xkIHRvIG1ha2UgdGhlIGxvYXZlcyBzbWFsbGVyLiIsIk9mIHRoZSB0d28gZmluYWwgaGVhZGxpbmVzLCB0aGUgZ29vZCBvbmUgaXMgYmlnZ2VyLCBhbmQgaXQgaXNuJ3QgYWJvdXQgZm9vZC4iXSwiYSI6WzAsMiwzLDQsMV19XX0='),c=>c.charCodeAt(0))));
+const CO={
+T:{n:'Tidewell Energy',p:24,c:'#3987e5',risk:'Medium',does:'Builds and runs wind farms in the North Sea.',good:'A huge new site, Skerry Bank, is built and waiting for permission to connect to the grid.',bad:'Large loans to repay, and the turbines are expensive to fix.',watch:'Weather, repairs and government decisions.',ic:'<path d="M21 23h4l2 21h-8z"/><path d="M23 20L21 2l6 3zM24 20l17 8-6 4zM22 21L7 32l0-7z"/><circle cx="23" cy="20" r="3.5"/>'},
+K:{n:'Kestrin Health',p:8,c:'#d95926',risk:'Very high',does:'Developing one new drug, for migraine.',good:'If the drug works, millions of people could need it.',bad:'No sales yet, and only nine months of cash in the bank.',watch:'Trial results and the drug regulator.',ic:'<path d="M17 4h12v13h13v12H29v13H17V29H4V17h13z"/>'},
+H:{n:'Harrowvale Homes',p:15,c:'#199e70',risk:'Medium',does:'Builds family houses on the edge of towns.',good:'Owns land for 3,200 homes, including 900 at its Eastmere site.',bad:'Eastmere still needs council permission, and sales slow down when mortgages cost more.',watch:'Interest rates, planning votes and build quality.',ic:'<path d="M23 4L3 21h5v21h11V29h8v13h11V21h5z"/>'},
+B:{n:'Brackwell Foods',p:31,c:'#c98500',risk:'Low',does:'Makes bread and ready meals for supermarkets.',good:'Steady sales for 60 years. People always need to eat.',bad:'One bakery makes all its bread, and one supermarket buys most of it.',watch:'Factory problems, wheat prices and new customers.',ic:'<path d="M5 18c0-15 36-15 36 0 0 4-3 6-4 6v17H9V24c-1 0-4-2-4-6z"/>'}};
+const KS=Object.keys(CO),icon=k=>`<svg class="ic" viewBox="0 0 46 46" fill="${CO[k].c}" aria-hidden="true">${CO[k].ic}</svg>`;
+const gbp=v=>'£'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>(v>=0?'▲ ':'▼ ')+Math.abs(v*100).toFixed(1)+'%',hm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const store={get(k){try{return JSON.parse(localStorage.getItem('bdm:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('bdm:'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('bdm:'+k)}catch{}}};
+
+const dh=t=>(new Date(t).toDateString()===new Date().toDateString()?'':new Date(t).toLocaleDateString('en-GB',{weekday:'short'})+' ')+hm(t);
+/* Game code: start minute and length, plus a check letter. Every device works out the same prices from it. */
+const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',N=AB.length,BASE=Date.UTC(2026,11,25)/6e4,SPAN=Math.floor(N**4/8),MIN=[10,60,120,240,360,480,600,1440];
+const chk=d=>AB[(d[0]*3+d[1]*5+d[2]*7+d[3]*11)%N];
+function encode(startMin,m){let v=(((startMin-BASE)%SPAN+SPAN)%SPAN)*8+m,d=[];for(let i=0;i<4;i++){d.unshift(v%N);v=Math.floor(v/N)}return d.map(x=>AB[x]).join('')+chk(d)}
+function decode(s){s=s.trim().toUpperCase();if(s.length!==5)return null;const d=[...s].map(c=>AB.indexOf(c));if(d.includes(-1)||chk(d)!==s[4])return null;
+ let v=d.slice(0,4).reduce((a,x)=>a*N+x,0),m=v%8,st=BASE+Math.floor(v/8);st+=Math.round((Date.now()/6e4-st)/SPAN)*SPAN;return make(st*6e4,m,s)}
+/* In a 24-hour game secrets, frenzies and news only happen between 08:00 and 23:00. Trading never stops. */
+const NIGHT=23,MORN=8,at=(t,h,d=0)=>{const x=new Date(t);x.setDate(x.getDate()+d);return x.setHours(h,0,0,0)};
+function wake24(start,x){let t=start;for(let i=0;i<4;i++){if(t<at(t,MORN))t=at(t,MORN);else if(t>=at(t,NIGHT))t=at(t,MORN,1);const room=at(t,NIGHT)-t;if(x<room)return t+x;x-=room;t=at(t,NIGHT)}return t}
+function make(start,m,code){const R=m?STORY.real:STORY.practice,dur=MIN[m]*6e4,L=(m===7?54e6:dur)/R.length,T=x=>m===7?wake24(start,x*L):start+x*L,news=[],secs=[];
+ R.forEach((r,i)=>{secs.push({at:T(i+.12),s:r.s,a:r.a,due:T(i+.76),later:i<R.length-1?T(i+1.76):0});r.news.forEach((n,j)=>news.push({...n,at:T(i+.76+.1*j)}))});
+ const fl=Math.min(120e3,L*.2),fr=R.map((_,i)=>({i,at:T(i+.42),end:T(i+.42)+fl}));return{start,end:start+dur,L,news,secs,fr,code,m}}
+/* Repeatable noise: every device gets the same wobble at the same moment. Riskier companies move more. */
+const VOL={T:1,K:1.6,H:1.1,B:.65};
+function rnd(a,i){let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(i+1,0xc2b2ae35);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return((h^h>>>15)>>>0)/2147483648-1}
+function wob(a,x){const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return rnd(a,i)*(1-u)+rnd(a,i+1)*u}
+function price(g,k,t){t=Math.min(Math.max(t,g.start),g.end);const e=(t-g.start)/1e3,a=(KS.indexOf(k)+1)*1009+g.start/6e4%1e6*8,ramp=Math.min(600,g.L/1e3*.12);let p=CO[k].p;
+ for(const n of g.news)if(n.k===k&&t>=n.at)p*=1+(n.m-1)*(.75+.25*Math.min(1,(t-n.at)/1e3/ramp));
+ let w=(.004*wob(a,e/3)+.008*wob(a+1,e/14)+.018*wob(a+2,e/60)+.028*wob(a+3,e/420)+.03*wob(a+4,e/2400))*Math.min(1,e/8);
+ for(const f of g.fr)if(t>f.at&&t<f.end){const x=(t-f.at)/(f.end-f.at);w+=.13*Math.sqrt(Math.sin(Math.PI*x))*wob(a+5,x*9+f.i*50)}
+ return p*(1+w*VOL[k])}
+const frenzy=now=>g.fr.find(f=>now>=f.at&&now<f.end),left=ms=>{const q=Math.max(0,Math.ceil(ms/1e3)),h=Math.floor(q/3600),m=Math.floor(q%3600/60),z=v=>String(v).padStart(2,'0');return(h?h+':'+z(m):m)+':'+z(q%60)},WIN=()=>g.m?3e5:12e4;
+
+let g=null,seat=0,me=null,tv=null,timer=0;
+const show=id=>{for(const i of['home','setup','pick','phone','tv'])$(i).hidden=i!==id;scrollTo(0,0)};
+function stateText(now){if(now<g.start)return'Opens '+dh(g.start);return now>=g.end?'Market closed':'Closes '+dh(g.end)}
+
+/* Phone */
+const dir=(k,t)=>t<=g.start||t>=g.end?'':price(g,k,t)>=price(g,k,t-4e3)?'up':'dn';
+const net=t=>me.cash+KS.reduce((a,k)=>a+(me.pos[k]||0)*price(g,k,t),0),save=()=>store.set(g.code+':'+seat,me);
+let openCo='',seenKey='',hideT=0;
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(hideT);hideT=setTimeout(()=>$('toast').hidden=true,2800)}
+function startPhone(p){seat=p;me=store.get(g.code+':'+p)||{cash:1000,pos:{},cost:{},seen:0,shown:{}};store.set('last',{code:g.code,seat:p});show('phone');openCo='';seenKey='';
+ $('who').textContent='Player '+p+(g.m?'':' · practice');
+ $('mk').innerHTML=KS.map(k=>`<div class="co"><button data-co="${k}" aria-expanded="false">${icon(k)}<span><h3>${CO[k].n}</h3><span class="soft" id="own${k}"></span></span><span class="px"><span id="p${k}"></span><small id="d${k}"></small></span></button><div class="more" id="m${k}" hidden><svg class="spark" id="s${k}" role="img" aria-label="${CO[k].n} share price over the last few minutes"></svg><p class="soft">${CO[k].does} ${CO[k].risk} risk.</p><h3>Buy</h3><div class="btns">${[50,100,250].map(v=>`<button data-buy="${k}" data-v="${v}">£${v}</button>`).join('')}<button data-buy="${k}" data-v="all">All</button></div><h3>Sell</h3><div class="btns">${[[.25,'Quarter'],[.5,'Half'],[1,'All']].map(v=>`<button data-sell="${k}" data-v="${v[0]}">${v[1]}</button>`).join('')}</div></div></div>`).join('');
+ $('br').innerHTML='<p>You have £1,000. Read about each company, then buy shares in the ones you believe in. You can keep some cash back. Riskier companies swing further. In a frenzy, prices go wild for a short burst and then return to normal.</p>'+KS.map(k=>`<article class="card"><div class="row between"><div class="row">${icon(k).replace('class="ic"','width="42"')}<h2>${CO[k].n}</h2></div><b>${gbp(CO[k].p)}</b></div><p>${CO[k].does}</p><dl><dt>Risk</dt><dd>${CO[k].risk}</dd><dt>For</dt><dd>${CO[k].good}</dd><dt>Against</dt><dd>${CO[k].bad}</dd><dt>Watch</dt><dd>${CO[k].watch}</dd></dl></article>`).join('')+'<p class="soft">All four companies are fictional. £ prices are the opening prices.</p>';
+ tab(Date.now()<g.start?'br':'mk');run(tickPhone)}
+function tab(id){document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.t===id;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on});if(id==='se'&&me){me.seen=g.secs.filter(s=>s.at<=Date.now()).length;save()}if(g)tickPhone()}
+function tickPhone(){const now=Date.now(),live=now>=g.start&&now<g.end;
+ $('total').textContent=gbp(net(now));const gain=net(now)-1000;$('cash').innerHTML=`<b class="${gain<0?'dn':'up'}">${gain<0?'▼':'▲'} ${gbp(Math.abs(gain))}</b> `+(now>=g.end?'Final total':gbp(me.cash)+' cash');const fz=frenzy(now);$('rush').hidden=!(fz||now<g.start);$('rush').textContent=fz?'Frenzy! '+left(fz.end-now)+' left. Buy low, sell high.':'Prices are frozen. Market opens in '+left(g.start-now);$('pclock').textContent=stateText(now);
+ for(const k of KS){const p=price(g,k,now),h=me.pos[k]||0;$('p'+k).textContent=gbp(p);$('p'+k).className=dir(k,now);$('d'+k).textContent=pct(p/CO[k].p-1);$('own'+k).textContent=h?`${gbp(h*p)} yours, ${pct(h*p/me.cost[k]-1)}`:'None owned'}
+ document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=!live||me.cash<(b.dataset.v==='all'?.01:+b.dataset.v));document.querySelectorAll('[data-sell]').forEach(b=>b.disabled=!live||!me.pos[b.dataset.sell]);
+ if(openCo){const k=openCo,s=$('s'+k),W=s.clientWidth,H=s.clientHeight,t1=Math.max(g.start+1,Math.min(now,g.end)),t0=Math.max(g.start,t1-WIN()),v=[];for(let i=0;i<=120;i++)v.push(price(g,k,t0+(t1-t0)*i/120));const lo=Math.min(...v)*.998,hi=Math.max(...v)*1.002;s.innerHTML=`<path d="M${v.map((y,i)=>(i/120*(W-8)).toFixed(1)+' '+(H-4-(y-lo)/(hi-lo)*(H-8)).toFixed(1)).join('L')}" fill="none" stroke="${CO[k].c}" stroke-width="2.5" stroke-linejoin="round"/>`}
+ const ns=g.secs.filter(s=>s.at<=now).length,nn=g.news.filter(n=>n.at<=now).length;
+ if(!$('se').hidden&&me.seen<ns){me.seen=ns;save()}$('sdot').hidden=me.seen>=ns;
+ const key=[ns,nn,JSON.stringify(me.shown)].join();if(key===seenKey)return;seenKey=key;
+ const nx=g.secs[ns];
+ $('se').innerHTML=`<p>${nx?'Your next secret arrives at <b>'+dh(nx.at)+'</b>.':'That was your last secret.'} Secrets are always true. Tell people, trade them or lie about them.</p>`+g.secs.slice(0,ns).map((s,i)=>{const ty=s.a[seat-1],due=ty===4&&i<g.secs.length-1?s.later:s.due;return`<article class="card sec"><div class="row between"><h3>Secret ${i+1}</h3><span class="soft">News due from ${dh(due)}</span></div>${me.shown[i]?`<p class="txt">${esc(s.s[ty])}</p>`:'<p>Make sure nobody can see your screen.</p>'}<div><button data-sec="${i}">${me.shown[i]?'Hide':'Show my secret'}</button></div></article>`}).reverse().join('');
+ $('ne').innerHTML=(nn?'':'<p>No news yet. Headlines appear here and on the TV.</p>')+g.news.slice(0,nn).map(n=>`<article class="card"><div class="row between"><span class="soft">${hm(n.at)}</span><b>${CO[n.k].n} ${n.m>1?'▲ up':'▼ down'}</b></div><h2>${esc(n.h)}</h2><p class="soft">${esc(n.b)}</p></article>`).reverse().join('')}
+$('mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const now=Date.now(),D=b.dataset;
+ if(D.co){openCo=openCo===D.co?'':D.co;for(const k of KS){$('m'+k).hidden=k!==openCo;document.querySelector(`[data-co=${k}]`).setAttribute('aria-expanded',k===openCo)}return tickPhone()}
+ if(now<g.start||now>=g.end)return;
+ if(D.buy){const k=D.buy,p=price(g,k,now),v=D.v==='all'?me.cash:+D.v;if(v>me.cash||v<=0)return;me.cash=D.v==='all'?0:me.cash-v;me.pos[k]=(me.pos[k]||0)+v/p;me.cost[k]=(me.cost[k]||0)+v;toast(`Bought ${gbp(v)} of ${CO[k].n}`)}
+ if(D.sell){const k=D.sell,f=+D.v,h=me.pos[k]||0;if(!h)return;const v=h*f*price(g,k,now);me.cash+=v;me.pos[k]=f===1?0:h*(1-f);me.cost[k]*=1-f;toast(`Sold ${gbp(v)} of ${CO[k].n}`)}
+ save();tickPhone()};
+$('se').onclick=e=>{const i=e.target.dataset.sec;if(i===undefined)return;me.shown[i]=!me.shown[i];save();tickPhone()};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+$('rush').onclick=()=>tab('mk');
+$('leave').onclick=()=>{stop();store.del('last');show('home')};
+
+/* TV */
+let whole=false;$('view').onclick=()=>{whole=!whole;$('view').textContent=whole?'Show live view':'Show whole day';tickTV()};$('prac').onclick=()=>{$('mode').value='0';$('open').click()};
+let audio=null,done=new Set(),flashEnd=0,wake=null;
+function chime(f){if(!audio)return;f.forEach((q,i)=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+i*.22;o.type='triangle';o.frequency.value=q;v.gain.setValueAtTime(.35,t);v.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+1)})}
+function flash(k,h,b,sec){const f=$('flash');f.children[0].textContent=k;f.children[1].textContent=h;f.children[2].textContent=b;f.hidden=false;flashEnd=Date.now()+sec*1e3}
+$('flash').onclick=()=>{$('flash').hidden=true};
+const lock=()=>{try{navigator.wakeLock?.request('screen').then(w=>wake=w,()=>{})}catch{}};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('tv').hidden)lock()});
+function events(){return[{at:g.start,id:'o',f:()=>{chime([523,659,784]);flash('The market is open','Start trading','Buy and sell on your phone until '+dh(g.end)+'.',8)}},...g.secs.map((s,i)=>({at:s.at,id:'s'+i,f:()=>{chime([880,660]);flash('Check your phone','New secrets are in','Open the Secrets tab. Everyone has a different one.',9)}})),...g.news.map((n,i)=>({at:n.at,id:'n'+i,f:()=>{chime([392,392,587]);flash('Breaking news: '+CO[n.k].n,n.h,n.b,14)}})),...g.fr.flatMap(f=>{const w=Math.min(6e4,g.L*.06);return[{at:f.at-w,id:'w'+f.i,f:()=>{chime([523,523,523]);flash('Phones at the ready','Frenzy in '+Math.round(w/1e3)+' seconds','Prices will go wild, then return to normal. Buy low, sell high.',Math.min(8,w/1500))}},{at:f.at,id:'f'+f.i,f:()=>chime([659,784,988,1319])},{at:f.end,id:'e'+f.i,f:()=>chime([784,523])}]}),{at:g.end,id:'c',f:()=>{chime([784,659,523,392]);flash('Closing bell','The market is closed','Read out your final totals.',12)}}].sort((a,b)=>a.at-b.at)}
+function startTV(){show('tv');try{sessionStorage.setItem('bdmrole','tv')}catch{}store.set('tv',{code:g.code,...tv});done=new Set(events().filter(e=>e.at<Date.now()-15e3).map(e=>e.id));lock();
+ $('bigcode').textContent=g.code;const q=$('qr');q.hidden=true;if(tv.link&&window.qrcode){try{const c=qrcode(0,'M');c.addData(tv.link.split('#')[0]+'#game-'+g.code.toLowerCase());c.make();q.innerHTML=c.createSvgTag({cellSize:4,margin:0,scalable:true});q.hidden=false}catch{}}
+ $('tiles').innerHTML=KS.map(k=>`<div class="t">${icon(k)}<span>${CO[k].n}</span><span><b id="tp${k}"></b> <span id="td${k}"></span></span></div>`).join('');board();run(tickTV)}
+function board(){const has=tv.tot.some(x=>x>0),L=tv.names.map((n,i)=>({n:n||'Player '+(i+1),i:i+1,t:tv.tot[i]}));if(has)L.sort((a,b)=>b.t-a.t);
+ $('sideh').textContent=has?(Date.now()>=g.end?L[0].n+' wins':'Leaderboard'):'Players';$('board').innerHTML=L.map(x=>`<li><span>${x.i}</span><span>${esc(x.n)}</span><span>${has&&x.t?'£'+Math.round(x.t).toLocaleString('en-GB'):''}</span></li>`).join('')}
+function tickTV(){const now=Date.now();$('clock').textContent=hm(now);
+ for(const e of events())if(e.at<=now&&!done.has(e.id)){if(now<flashEnd&&!$('flash').hidden)break;done.add(e.id);if(now-e.at<6e4)e.f()}
+ if(now>flashEnd)$('flash').hidden=true;
+ const s=g.secs.find(x=>x.at>now);$('next').textContent=stateText(now)+(now>=g.end?'':s?' · Next secrets '+dh(s.at):' · No more secrets');
+ const fz=frenzy(now),pre=now<g.start;$('hot').hidden=!fz;$('ctitle').hidden=!!fz;if(fz)$('hot').textContent='Frenzy! '+left(fz.end-now);$('ctitle').textContent=whole||now>=g.end?'The whole day':'Live: last '+WIN()/6e4+' minutes';
+ $('wait').hidden=!pre;$('count').textContent=left(g.start-now);$('opens').textContent=stateText(now);$('prac').hidden=!g.m;
+ for(const k of KS){const p=price(g,k,now);$('tp'+k).textContent=gbp(p);$('tp'+k).className=dir(k,now);$('td'+k).textContent=pct(p/CO[k].p-1)}
+ const last=g.news.filter(n=>n.at<=now).pop();const mv=KS.map(k=>({k,d:price(g,k,now)/price(g,k,now-WIN())-1})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];$('strip').textContent=pre?'Read the brochure on your phone before the market opens.':last&&(now>=g.end||now/8e3%2<1)?hm(last.at)+'  '+last.h:'Biggest mover right now: '+CO[mv.k].n+' '+pct(mv.d);draw(now)}
+function draw(now){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const fs=Math.max(15,Math.min(28,W/48)),R=fs*9.2,Lf=fs*3.2,B=fs*1.8,t1=Math.max(g.start+2e4,Math.min(now,g.end)),t0=whole||now>=g.end?g.start:Math.max(g.start,t1-WIN()),n=220;
+ const ser=KS.map(k=>{const v=[];for(let i=0;i<=n;i++)v.push(price(g,k,Math.min(now,t0+(t1-t0)*i/n))/price(g,k,t0)-1);return{k,v}});let lo=Math.min(-.01,...ser.flatMap(x=>x.v)),hi=Math.max(.01,...ser.flatMap(x=>x.v));const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+ const X=i=>Lf+(W-Lf-R)*i/n,Y=v=>6+(H-B-6)*(hi-v)/(hi-lo),step=[.005,.01,.02,.05,.1,.2,.5].find(q=>(hi-lo)/q<=6)||1;let o='';
+ for(let q=Math.ceil(lo/step);q*step<=hi;q++){const y=Y(q*step);o+=`<path d="M${Lf} ${y}H${W-R}" stroke="${q?'#2c5e64':'#8fb3b3'}" stroke-width="${q?1:2}"/><text x="${Lf-8}" y="${y+fs*.35}" text-anchor="end" fill="#bcd6d5" font-size="${fs*.8}">${+(q*step*100).toFixed(1)}%</text>`}
+ for(const f of[0,.5,1])o+=`<text x="${X(n*f)}" y="${H-4}" text-anchor="${f?f===1?'end':'middle':'start'}" fill="#bcd6d5" font-size="${fs*.8}">${hm(t0+(t1-t0)*f)}</text>`;
+ const lab=ser.map(x=>({k:x.k,y:Y(x.v[n]),y0:Y(x.v[n])})).sort((a,b)=>a.y-b.y),gap=fs*1.35;for(let i=1;i<4;i++)lab[i].y=Math.max(lab[i].y,lab[i-1].y+gap);const over=lab[3].y-(H-B);if(over>0){lab[3].y-=over;for(let i=2;i>=0;i--)lab[i].y=Math.min(lab[i].y,lab[i+1].y-gap)}
+ for(const x of ser)o+=`<path d="M${x.v.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="${CO[x.k].c}" stroke-width="${Math.max(3,fs/6)}" stroke-linejoin="round"/>`;
+ for(const l of lab)o+=`<circle cx="${X(n)}" cy="${l.y0}" r="${fs*.32}" fill="${CO[l.k].c}" stroke="#0d3b41" stroke-width="2"/><path d="M${X(n)+fs*.5} ${l.y0}L${X(n)+fs*1.1} ${l.y}" stroke="${CO[l.k].c}" stroke-width="2"/><text x="${X(n)+fs*1.4}" y="${l.y+fs*.35}" fill="#f3f8f5" font-weight="600" font-size="${fs}">${CO[l.k].n.split(' ')[0]}</text>`;
+ s.innerHTML=o}
+$('full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>toast('Use your browser\'s own full screen instead'))}catch{toast('Use your browser\'s own full screen instead')}};
+let sure=0;$('quit').onclick=e=>{const b=e.currentTarget;if(Date.now()-sure<4e3){stop();b.textContent='End';store.del('tv');$('resume').hidden=true;try{sessionStorage.removeItem('bdmrole');wake?.release()}catch{}show('home');return}sure=Date.now();b.textContent='Tap again to end';setTimeout(()=>b.textContent='End',4e3)};
+$('enter').onclick=()=>{$('tots').innerHTML=tv.names.map((n,i)=>`<label for="tot${i}">${esc(n||'Player '+(i+1))}<input id="tot${i}" inputmode="decimal" value="${tv.tot[i]||''}"></label>`).join('');$('dlg').returnValue='';$('dlg').showModal()};
+$('dlg').onclose=()=>{if($('dlg').returnValue!=='ok')return;tv.tot=tv.names.map((_,i)=>parseFloat($('tot'+i).value.replace(/[£,\s]/g,''))||0);store.set('tv',{code:g.code,...tv});board()};
+
+/* Setup and joining */
+function stop(){clearInterval(timer);$('flash').hidden=true}
+function run(f){clearInterval(timer);f();timer=setInterval(f,250)}
+$('names').innerHTML=[1,2,3,4,5].map(i=>`<label for="nm${i}">Player ${i}<input id="nm${i}" maxlength="14" autocomplete="off" placeholder="Name"></label>`).join('');
+$('seats').innerHTML=[1,2,3,4,5].map(i=>`<button data-p="${i}" aria-label="Player ${i}">${i}</button>`).join('');
+const own=window.top===window&&/^https?:/.test(location.protocol);$('link').value=own?location.href.split('#')[0]:LINK;
+function when(){const m=+$('mode').value;const later=m&&$('begin').value==='set';$('beginl').hidden=!m;$('when').hidden=!later;const [y,mo,d]=$('day').value.split('-').map(Number),[h,mi]=$('time').value.split(':').map(Number),s=later?new Date(y,mo-1,d,h,mi).getTime():Math.ceil(Date.now()/6e4)*6e4;$('ends').textContent=isNaN(s)?'Pick a day and time.':m?`Runs ${dh(s)} to ${dh(s+MIN[m]*6e4)}, with 6 secrets each, 12 headlines and 6 frenzies.${m===7?' You can trade all night. Secrets, news and frenzies pause from 23:00 to 08:00 so nobody misses them.':''}`:'Different news from the real game, so nothing is spoiled.';return{s,m}}
+$('setup').oninput=when;$('toSetup').onclick=()=>{show('setup');when()};$('back1').onclick=$('back2').onclick=()=>show('home');
+$('open').onclick=()=>{const{s,m}=when();if(isNaN(s))return;g=decode(encode(s/6e4,m));try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}tv={names:[1,2,3,4,5].map(i=>$('nm'+i).value.trim()),tot:[0,0,0,0,0],link:$('link').value.trim()};startTV();chime([523,784])};
+function join(c){const x=decode(c);if(!x){$('codeErr').textContent='That code isn\'t right. Check the five characters on the TV.';show('home');return}g=x;$('codeErr').textContent='';show('pick')}
+$('join').onsubmit=e=>{e.preventDefault();join($('code').value)};$('seats').onclick=e=>{const p=e.target.dataset.p;if(p)startPhone(+p)};
+document.addEventListener('pointerdown',()=>{if(!$('tv').hidden&&!audio)try{audio=new(window.AudioContext||window.webkitAudioContext)()}catch{}});
+const hash=()=>/^#game-([a-z0-9]{5})$/i.exec(location.hash)?.[1];
+function boot(){const h=hash(),l=store.get('last'),t=store.get('tv');
+ if(h){const x=decode(h);if(x&&l&&l.code===x.code){g=x;return startPhone(l.seat)}return join(h)}
+ let role='';try{role=sessionStorage.getItem('bdmrole')}catch{}
+ const tg=t&&decode(t.code),back=()=>{g=tg;tv={names:t.names,tot:t.tot,link:t.link};startTV()},ok=tg&&Date.now()<tg.end+432e5;$('resume').hidden=!ok;$('resume').onclick=back;if(ok&&role==='tv')return back();
+ if(l&&(g=decode(l.code))&&Date.now()<g.end+432e5)return startPhone(l.seat);show('home')}
+addEventListener('hashchange',()=>{if(hash())boot()});boot();
+window.__t={make,price,encode,decode};
+}
+</script>
+</body>
+</html>
